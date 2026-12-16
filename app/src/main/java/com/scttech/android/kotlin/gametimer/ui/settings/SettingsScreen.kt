@@ -3,6 +3,7 @@ package com.scttech.android.kotlin.gametimer.ui.settings
 import android.Manifest
 import android.content.Intent
 import android.provider.Settings
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -28,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,6 +44,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.scttech.android.kotlin.gametimer.R
+import com.scttech.android.kotlin.gametimer.ui.BackButton
 import com.scttech.android.kotlin.gametimer.background.Readiness
 import com.scttech.android.kotlin.gametimer.domain.bank.BankRules
 import com.scttech.android.kotlin.gametimer.domain.device.HdmiInput
@@ -143,15 +147,37 @@ fun SettingsScreen(
     onAllowNotifications: () -> Unit = {},
     onAllowBattery: () -> Unit = {},
 ) {
+    // Leaving the screen cancels a pairing that is still running, so check first.
+    val pairing = tvPair is TvPairState.Connecting || tvPair is TvPairState.AwaitingApproval
+    var confirmLeave by rememberSaveable { mutableStateOf(false) }
+    // Once the pairing has finished there is nothing left to warn about.
+    if (!pairing) confirmLeave = false
+    val leave = { if (pairing) confirmLeave = true else onBack() }
+    BackHandler(enabled = pairing) { confirmLeave = true }
+    if (confirmLeave) {
+        AlertDialog(
+            onDismissRequest = { confirmLeave = false },
+            title = { Text(stringResource(R.string.tv_pair_leave_title)) },
+            text = { Text(stringResource(R.string.tv_pair_leave_body)) },
+            confirmButton = {
+                Button(onClick = { confirmLeave = false }, modifier = Modifier.testTag("pair_stay")) {
+                    Text(stringResource(R.string.tv_pair_stay))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onBack, modifier = Modifier.testTag("pair_leave")) {
+                    Text(stringResource(R.string.tv_pair_leave))
+                }
+            },
+        )
+    }
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.settings_title)) },
                 navigationIcon = {
-                    TextButton(onClick = onBack, modifier = Modifier.testTag("settings_back")) {
-                        Text(stringResource(R.string.back))
-                    }
+                    BackButton(onClick = leave, modifier = Modifier.testTag("settings_back"))
                 },
             )
         },

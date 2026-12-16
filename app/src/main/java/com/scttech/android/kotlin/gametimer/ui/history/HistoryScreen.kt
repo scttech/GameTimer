@@ -13,7 +13,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.scttech.android.kotlin.gametimer.R
+import com.scttech.android.kotlin.gametimer.ui.BackButton
 import com.scttech.android.kotlin.gametimer.domain.bank.BankBalance
 import com.scttech.android.kotlin.gametimer.domain.bank.LedgerEntry
 import com.scttech.android.kotlin.gametimer.domain.bank.LedgerType
@@ -53,9 +53,7 @@ fun HistoryScreen(state: HistoryUiState, onBack: () -> Unit, zone: ZoneId = Zone
             TopAppBar(
                 title = { Text(stringResource(R.string.history_title, state.childName.orEmpty())) },
                 navigationIcon = {
-                    TextButton(onClick = onBack, modifier = Modifier.testTag("history_back")) {
-                        Text(stringResource(R.string.back))
-                    }
+                    BackButton(onClick = onBack, modifier = Modifier.testTag("history_back"))
                 },
             )
         },

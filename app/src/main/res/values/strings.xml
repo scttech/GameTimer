@@ -114,6 +114,10 @@
     <string name="tv_not_paired">Not paired yet.</string>
     <string name="tv_pair">Pair with TV</string>
     <string name="tv_pair_connecting">Connecting to the TV…</string>
+    <string name="tv_pair_leave_title">Stop pairing with the TV?</string>
+    <string name="tv_pair_leave_body">Pairing has not finished, and leaving Settings cancels it. Stay here and approve the prompt on the TV. The pairing is then saved automatically.</string>
+    <string name="tv_pair_stay">Stay</string>
+    <string name="tv_pair_leave">Leave</string>
     <string name="tv_pair_waiting">Look at the TV and approve the prompt with the remote.</string>
     <string name="tv_pair_failed">Pairing failed. %s</string>
     <string name="logo_description">GameTimer logo: a child playing a game next to a stopwatch</string>

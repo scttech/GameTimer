@@ -1,5 +1,10 @@
 package com.scttech.android.kotlin.gametimer.ui.settings
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.activity.OnBackPressedDispatcher
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.assertIsEnabled
@@ -345,5 +350,37 @@ class SettingsScreenTest {
             GameTimerTheme { SettingsScreen(AppSettings(), {}, {}, plugTest = PlugTestState.Success(on = true)) }
         }
         composeRule.onNodeWithText("Nothing was changed", substring = true).performScrollTo().assertExists()
+    }
+
+    @Test
+    fun `leaving during a pairing asks first, by arrow or system back`() {
+        var left = 0
+        var dispatcher: OnBackPressedDispatcher? = null
+        composeRule.setContent {
+            dispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+            GameTimerTheme { SettingsScreen(AppSettings(), {}, { left++ }, tvPair = TvPairState.AwaitingApproval) }
+        }
+
+        composeRule.onNodeWithTag("settings_back").performClick()
+        composeRule.onNodeWithTag("pair_stay").performClick()
+        composeRule.onNodeWithTag("pair_stay").assertDoesNotExist()
+        composeRule.runOnUiThread { dispatcher!!.onBackPressed() }
+        assertEquals(0, left)
+        composeRule.onNodeWithTag("pair_leave").performClick()
+        assertEquals(1, left)
+    }
+
+    @Test
+    fun `the warning closes when the pairing finishes`() {
+        var pair by mutableStateOf<TvPairState>(TvPairState.Connecting)
+        var left = 0
+        composeRule.setContent { GameTimerTheme { SettingsScreen(AppSettings(), {}, { left++ }, tvPair = pair) } }
+        composeRule.onNodeWithTag("settings_back").performClick()
+
+        pair = TvPairState.Idle
+
+        composeRule.onNodeWithTag("pair_leave").assertDoesNotExist()
+        composeRule.onNodeWithTag("settings_back").performClick()
+        assertEquals(1, left)
     }
 }
