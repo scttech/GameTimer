@@ -54,6 +54,19 @@ class GameTimeControllerTest {
     }
 
     @Test
+    fun `starting a session tells the child on the TV, and reports it if that fails`() = runTest {
+        val w = World()
+        val child = w.manager.addChild("Sam", 10.minutes)
+        w.controller.start(child.id, null)
+        assertEquals(listOf<String?>("Sam"), w.tv.state.value.startedNames)
+
+        w.controller.stop()
+        w.tv.unreachable = true
+        w.controller.start(child.id, null)
+        assertEquals(listOf(DeviceAction.ShowStart), w.enforcer.issues.value.map { it.action })
+    }
+
+    @Test
     fun `a full countdown warns on the TV, then locks it`() = runTest {
         val w = World()
         val child = w.manager.addChild("Sam", 10.minutes)

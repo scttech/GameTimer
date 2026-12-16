@@ -36,6 +36,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.scttech.android.kotlin.gametimer.R
+import com.scttech.android.kotlin.gametimer.domain.device.TvStatus
 import com.scttech.android.kotlin.gametimer.domain.bank.BankPool
 import com.scttech.android.kotlin.gametimer.domain.device.DeviceAction
 import com.scttech.android.kotlin.gametimer.domain.device.DeviceIssue
@@ -65,6 +66,8 @@ data class HomeActions(
     val onReapplyLockout: () -> Unit = {},
     val onDismissMessage: () -> Unit = {},
     val onDismissIssues: () -> Unit = {},
+    val onCheckTv: () -> Unit = {},
+    val onPairTv: () -> Unit = {},
 )
 
 @Composable
@@ -77,6 +80,7 @@ fun HomeRoute(
     // A permission may have been changed in system settings while the app was in the background.
     LifecycleResumeEffect(viewModel) {
         viewModel.refreshReadiness()
+        viewModel.checkTv()
         onPauseOrDispose { }
     }
     val actions = remember(viewModel, onOpenSettings, onOpenHistory) {
@@ -96,6 +100,8 @@ fun HomeRoute(
             onReapplyLockout = viewModel::reapplyLockout,
             onDismissMessage = viewModel::dismissMessage,
             onDismissIssues = viewModel::dismissIssues,
+            onCheckTv = viewModel::checkTv,
+            onPairTv = viewModel::pairTv,
         )
     }
     HomeScreen(state, actions)
@@ -159,6 +165,7 @@ fun HomeScreen(state: HomeUiState, actions: HomeActions) {
                     tag = "not_ready",
                 )
             }
+            TvBanner(state.tv, actions.tvActions())
             if (state.issues.isNotEmpty()) {
                 Column {
                     state.issues.forEach { IssueBanner(it) }
@@ -197,7 +204,10 @@ fun HomeScreen(state: HomeUiState, actions: HomeActions) {
                 ChildCard(
                     summary = summary,
                     canStart = !liveSession && !summary.balance.isEmpty,
-                    onStart = { dialog = Dialog.Start(summary) },
+                    onStart = {
+                        actions.onCheckTv()
+                        dialog = Dialog.Start(summary)
+                    },
                     onAdjust = { dialog = Dialog.Adjust(summary) },
                     onHistory = { actions.onOpenHistory(summary.child.id) },
                     onPause = { dialog = Dialog.Pause(summary) },
@@ -247,6 +257,8 @@ fun HomeScreen(state: HomeUiState, actions: HomeActions) {
                 dialog = null
             },
             onDismiss = { dialog = null },
+            tv = state.tv,
+            tvActions = actions.tvActions(),
         )
         is Dialog.Pause -> PauseDialog(
             name = current.child.child.name,
@@ -271,6 +283,8 @@ fun HomeScreen(state: HomeUiState, actions: HomeActions) {
         )
     }
 }
+
+private fun HomeActions.tvActions() = TvActions(onCheck = onCheckTv, onPair = onPairTv, onOpenSettings = onOpenSettings)
 
 @Composable
 private fun Banner(text: String, actionLabel: String, onAction: () -> Unit, tag: String) {

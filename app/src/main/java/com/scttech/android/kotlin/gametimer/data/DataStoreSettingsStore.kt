@@ -40,6 +40,7 @@ class DataStoreSettingsStore(private val dataStore: DataStore<Preferences>) : Se
         val lockoutInput = intPreferencesKey("lockout_input")
         val ps4Input = intPreferencesKey("ps4_input")
         val tvHost = stringPreferencesKey("tv_host")
+        val tvDeviceId = stringPreferencesKey("tv_device_id")
         val tvConnection = stringPreferencesKey("tv_connection")
         val tvWarningStyle = stringPreferencesKey("tv_warning_style")
         val tvAlertMs = longPreferencesKey("tv_alert_ms")
@@ -67,6 +68,7 @@ class DataStoreSettingsStore(private val dataStore: DataStore<Preferences>) : Se
             lockoutInput = this[Keys.lockoutInput]?.let(::HdmiInput) ?: defaults.tv.lockoutInput,
             ps4Input = this[Keys.ps4Input]?.let(::HdmiInput) ?: defaults.tv.ps4Input,
             host = this[Keys.tvHost] ?: defaults.tv.host,
+            deviceId = this[Keys.tvDeviceId] ?: defaults.tv.deviceId,
             connection = enumOrDefault(this[Keys.tvConnection], defaults.tv.connection),
             warningStyle = enumOrDefault(this[Keys.tvWarningStyle], defaults.tv.warningStyle),
             alertDuration = this[Keys.tvAlertMs]?.milliseconds ?: defaults.tv.alertDuration,
@@ -88,6 +90,7 @@ class DataStoreSettingsStore(private val dataStore: DataStore<Preferences>) : Se
         this[Keys.lockoutInput] = settings.tv.lockoutInput.port
         this[Keys.ps4Input] = settings.tv.ps4Input.port
         this[Keys.tvHost] = settings.tv.host
+        this[Keys.tvDeviceId] = settings.tv.deviceId
         this[Keys.tvConnection] = settings.tv.connection.name
         this[Keys.tvWarningStyle] = settings.tv.warningStyle.name
         this[Keys.tvAlertMs] = settings.tv.alertDuration.inWholeMilliseconds

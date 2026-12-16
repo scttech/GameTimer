@@ -36,6 +36,8 @@ data class TvSettings(
     val warningStyle: WarningStyle = WarningStyle.Alert,
     /** How long an alert stays on screen before the app removes it. Zero keeps it until OK is pressed. */
     val alertDuration: Duration = 30.seconds,
+    /** The discovery identifier of the TV at [host], used to find it again if its address changes. Blank if unknown. */
+    val deviceId: String = "",
 ) {
     init {
         require(!alertDuration.isNegative()) { "The alert duration cannot be negative" }

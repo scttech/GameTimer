@@ -17,6 +17,8 @@ data class DiscoveredTv(
     val host: String,
     /** The `SERVER` header the TV sent (for example `WebOS/4.1.0 UPnP/1.0`), if any. */
     val server: String?,
+    /** The TV's UPnP identifier from the `USN` header, which stays the same when its address changes. */
+    val id: String? = null,
 )
 
 fun interface TvDiscovery {
@@ -85,7 +87,8 @@ class SsdpTvDiscovery(
             }.toMap()
             if (headers["ST"] != SERVICE && headers["USN"]?.contains(SERVICE) != true) return null
             val host = headers["LOCATION"]?.let { runCatching { URI(it).host }.getOrNull() } ?: sender ?: return null
-            return DiscoveredTv(host, headers["SERVER"])
+            val id = headers["USN"]?.substringBefore("::")?.removePrefix("uuid:")?.takeIf { it.isNotBlank() }
+            return DiscoveredTv(host, headers["SERVER"], id)
         }
     }
 }

@@ -16,6 +16,8 @@ import com.scttech.android.kotlin.gametimer.device.MulticastTvDiscovery
 import com.scttech.android.kotlin.gametimer.domain.device.Enforcer
 import com.scttech.android.kotlin.gametimer.domain.device.PlugClient
 import com.scttech.android.kotlin.gametimer.domain.device.TvClient
+import com.scttech.android.kotlin.gametimer.domain.device.TvHealth
+import com.scttech.android.kotlin.gametimer.domain.device.TvLocator
 import com.scttech.android.kotlin.gametimer.domain.device.kasa.ConfiguredPlugClient
 import com.scttech.android.kotlin.gametimer.domain.device.webos.SsdpTvDiscovery
 import com.scttech.android.kotlin.gametimer.domain.device.webos.TvDiscovery
@@ -87,6 +89,16 @@ object DataModule {
 
     @Provides
     fun tvClient(real: WebOsTvClient): TvClient = real
+
+    @Provides
+    @Singleton
+    fun tvHealth(
+        tv: TvClient,
+        setup: TvSetup,
+        discovery: TvDiscovery,
+        settings: SettingsStore,
+        pairings: TvPairingStore,
+    ): TvHealth = TvHealth(tv, setup, TvLocator(discovery, settings, pairings))
 
     @Provides
     @Singleton

@@ -22,6 +22,7 @@ import com.scttech.android.kotlin.gametimer.domain.session.ChildSummary
 import com.scttech.android.kotlin.gametimer.domain.session.SessionPhase
 import com.scttech.android.kotlin.gametimer.ui.theme.GameTimerTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,6 +30,9 @@ import org.robolectric.RobolectricTestRunner
 import java.time.Instant
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import com.scttech.android.kotlin.gametimer.domain.device.TvStatus
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onLast
 
 @RunWith(RobolectricTestRunner::class)
 class HomeScreenTest {
@@ -326,5 +330,47 @@ class HomeScreenTest {
         composeRule.onNodeWithTag("pause_1").performClick()
         composeRule.onNodeWithTag("pause_resume").assertDoesNotExist()
         composeRule.onNodeWithTag("pause_current").assertDoesNotExist()
+    }
+
+    @Test
+    fun `starting with a lost pairing warns and offers to pair`() {
+        var checks = 0
+        var paired = false
+        show(
+            HomeUiState(
+                loaded = true,
+                children = listOf(summary(1, "Sam", 20)),
+                tv = TvStatus.Problem(DeviceFailure.NotPaired),
+            ),
+            HomeActions(onCheckTv = { checks++ }, onPairTv = { paired = true }),
+        )
+        composeRule.onNodeWithTag("tv_banner").assertExists()
+        composeRule.onNodeWithTag("start_1").performClick()
+        assertEquals(1, checks)
+        composeRule.onNodeWithTag("free_play").assertIsEnabled()
+        composeRule.onAllNodesWithTag("tv_pair_now").onLast().performClick()
+        assertTrue(paired)
+    }
+
+    @Test
+    fun `starting waits while the TV is being checked`() {
+        show(HomeUiState(loaded = true, children = listOf(summary(1, "Sam", 20)), tv = TvStatus.Checking))
+        composeRule.onNodeWithTag("start_1").performClick()
+        composeRule.onNodeWithTag("preset_15").assertIsNotEnabled()
+        composeRule.onNodeWithTag("free_play").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `a TV that is off is reported when starting but not on the home screen`() {
+        show(
+            HomeUiState(
+                loaded = true,
+                children = listOf(summary(1, "Sam", 20)),
+                tv = TvStatus.Problem(DeviceFailure.Unreachable),
+            ),
+        )
+        composeRule.onNodeWithTag("tv_banner").assertDoesNotExist()
+        composeRule.onNodeWithTag("start_1").performClick()
+        composeRule.onNodeWithTag("tv_status").assertExists()
     }
 }

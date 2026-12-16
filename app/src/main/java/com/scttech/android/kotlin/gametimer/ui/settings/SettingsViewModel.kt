@@ -181,7 +181,7 @@ class SettingsViewModel @Inject constructor(
 
     /** Uses a found TV's address. An address that differs from the paired one means pairing is needed again. */
     fun useTv(tv: DiscoveredTv) {
-        update { it.copy(tv = it.tv.copy(host = tv.host)) }
+        update { it.copy(tv = it.tv.copy(host = tv.host, deviceId = tv.id.orEmpty())) }
         mutableTvSearch.value = TvSearchState.Idle
     }
 

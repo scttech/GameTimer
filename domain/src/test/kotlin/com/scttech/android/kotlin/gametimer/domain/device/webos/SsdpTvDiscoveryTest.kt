@@ -60,7 +60,7 @@ class SsdpTvDiscoveryTest {
 
     @Test
     fun `finds a TV and reads its address from the location`() {
-        assertEquals(listOf(DiscoveredTv("192.168.4.77", "WebOS/4.1.0 UPnP/1.0")), discover(reply()))
+        assertEquals(listOf(DiscoveredTv("192.168.4.77", "WebOS/4.1.0 UPnP/1.0", "abc")), discover(reply()))
     }
 
     @Test

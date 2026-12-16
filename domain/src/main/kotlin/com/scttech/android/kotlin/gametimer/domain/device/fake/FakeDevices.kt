@@ -23,6 +23,8 @@ class FakeTvClient(initialInput: HdmiInput = HdmiInput(2)) : TvClient {
         val warnings: List<Duration> = emptyList(),
         /** The child each warning was addressed to, in the same order as [warnings]. */
         val warnedNames: List<String?> = emptyList(),
+        /** The child named in each "timer started" notice, oldest first. */
+        val startedNames: List<String?> = emptyList(),
     )
 
     private val mutableState = MutableStateFlow(State(initialInput))
@@ -31,14 +33,25 @@ class FakeTvClient(initialInput: HdmiInput = HdmiInput(2)) : TvClient {
     @Volatile
     var unreachable: Boolean = false
 
+    /** Set to make the TV answer but refuse every call, for example [DeviceFailure.NotPaired]. */
+    @Volatile
+    var failure: DeviceFailure? = null
+
     /** How many times [switchInput] was called, so tests can tell "left alone" from "switched to the same input". */
     @Volatile
     var switchCount: Int = 0
         private set
 
+    override suspend fun verify() = check()
+
     override suspend fun showTimeWarning(remaining: Duration, childName: String?) {
         check()
         mutableState.update { it.copy(warnings = it.warnings + remaining, warnedNames = it.warnedNames + childName) }
+    }
+
+    override suspend fun showSessionStarted(childName: String?) {
+        check()
+        mutableState.update { it.copy(startedNames = it.startedNames + childName) }
     }
 
     override suspend fun switchInput(input: HdmiInput) {
@@ -63,6 +76,7 @@ class FakeTvClient(initialInput: HdmiInput = HdmiInput(2)) : TvClient {
     }
 
     private fun check() {
+        failure?.let { throw DeviceException(Device.Tv, it, "The fake TV refused") }
         if (unreachable) throw DeviceException(Device.Tv, DeviceFailure.Unreachable, "The fake TV is unreachable")
     }
 }

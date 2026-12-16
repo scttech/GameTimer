@@ -16,7 +16,8 @@ class GameTimeController(
         val wasLocked = manager.currentSession()?.phase?.isLocked == true
         val session = manager.startSession(childId, duration)
         if (wasLocked) enforcer.unlock()
-        enforcer.onSessionStarted()
+        val name = manager.summaries().firstOrNull { it.child.id == childId }?.child?.name
+        enforcer.onSessionStarted(name)
         return session
     }
 

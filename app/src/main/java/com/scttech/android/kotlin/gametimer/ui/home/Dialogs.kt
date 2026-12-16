@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.scttech.android.kotlin.gametimer.R
+import com.scttech.android.kotlin.gametimer.domain.device.TvStatus
 import com.scttech.android.kotlin.gametimer.domain.bank.BankPool
 import com.scttech.android.kotlin.gametimer.ui.Stepper
 import com.scttech.android.kotlin.gametimer.ui.durationText
@@ -101,19 +102,33 @@ fun ConfirmDeleteDialog(name: String, onConfirm: () -> Unit, onDismiss: () -> Un
 
 /** Pick a duration (warnings and a lockout when it ends) or free play (use whatever is in the bank). */
 @Composable
-fun StartDialog(name: String, availableMinutes: Int, onStart: (minutes: Int?) -> Unit, onDismiss: () -> Unit) {
+fun StartDialog(
+    name: String,
+    availableMinutes: Int,
+    onStart: (minutes: Int?) -> Unit,
+    onDismiss: () -> Unit,
+    tv: TvStatus = TvStatus.Unchecked,
+    tvActions: TvActions = TvActions(),
+) {
+    // Wait for the answer, so a problem cannot turn up just after the session has started. A TV that fails the
+    // check does not block play: the parent is told and decides.
+    val canStart = !tv.isBusy
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.start_for, name)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                TvNotice(tv, tvActions)
                 Text(stringResource(R.string.start_hint, minutesText(availableMinutes.toLong())))
                 StartPresets.filter { it <= availableMinutes }.forEach { minutes ->
-                    OutlinedButton(onClick = { onStart(minutes) }, modifier = Modifier.testTag("preset_$minutes")) {
+                    OutlinedButton(onClick = { onStart(minutes) }, enabled = canStart, modifier = Modifier.testTag("preset_$minutes")) {
                         Text(minutesText(minutes.toLong()))
                     }
                 }
-                Button(onClick = { onStart(null) }, modifier = Modifier.testTag("free_play")) {
+                Button(onClick = { onStart(null) }, enabled = canStart, modifier = Modifier.testTag("free_play")) {
                     Text(stringResource(R.string.free_play))
                 }
             }

@@ -64,11 +64,20 @@ class WebOsTvClient(
     private val detectedSecure = mutableMapOf<String, Boolean>()
 
     override suspend fun showTimeWarning(remaining: Duration, childName: String?) {
-        val tv = settings.current().tv
         val minutes = ((remaining.inWholeSeconds + 59) / 60).coerceAtLeast(1)
         val name = childName?.let(::cleanName)
-        val toastText = toastText(minutes, name)
-        val alertText = alertText(minutes, name)
+        announce(toastText(minutes, name), alertText(minutes, name))
+    }
+
+    override suspend fun showSessionStarted(childName: String?) {
+        val name = childName?.let(::cleanName)
+        val text = if (name != null) "$name, your timer has started!" else "Your timer has started!"
+        announce(text, text)
+    }
+
+    /** Shows a message in the style chosen in Settings. */
+    private suspend fun announce(toastText: String, alertText: String) {
+        val tv = settings.current().tv
         when (tv.warningStyle) {
             WarningStyle.Toast -> toast(toastText)
             WarningStyle.Both -> {
@@ -139,6 +148,11 @@ class WebOsTvClient(
         } catch (e: DeviceException) {
             // Already gone (someone pressed OK), or the TV is off: nothing left to clean up.
         }
+    }
+
+    override suspend fun verify() {
+        lock.withLock { closeSession() }
+        currentInput()
     }
 
     override suspend fun switchInput(input: HdmiInput) {

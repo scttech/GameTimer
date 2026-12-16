@@ -234,7 +234,7 @@ fun SettingsScreen(
                 label = stringResource(R.string.setting_tv_host),
                 initial = settings.tv.host,
                 tag = "tv_host",
-                onChange = { host -> onChange { it.copy(tv = it.tv.copy(host = host)) } },
+                onChange = { host -> onChange { it.copy(tv = it.tv.copy(host = host, deviceId = "")) } },
             )
             TvSearchSection(tvSearch, onFindTv, onUseTv)
             ChoiceRow(

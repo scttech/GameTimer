@@ -46,8 +46,17 @@ class DeviceException(
 
 /** The TV. Each method throws [DeviceException] on failure. */
 interface TvClient {
+    /**
+     * Proves the TV can be controlled right now, on a new connection so a pairing the TV has since dropped is
+     * noticed. Changes nothing on the TV and never shows the pairing prompt on purpose.
+     */
+    suspend fun verify()
+
     /** Shows an on-screen notice that [remaining] time is left. The client owns the wording. */
     suspend fun showTimeWarning(remaining: Duration, childName: String? = null)
+
+    /** Shows an on-screen notice that the timer has started. The client owns the wording. */
+    suspend fun showSessionStarted(childName: String? = null)
 
     suspend fun switchInput(input: HdmiInput)
 

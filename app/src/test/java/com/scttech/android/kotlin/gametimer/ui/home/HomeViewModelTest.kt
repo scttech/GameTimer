@@ -30,6 +30,8 @@ import org.junit.Before
 import org.junit.Test
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import com.scttech.android.kotlin.gametimer.domain.device.DeviceFailure
+import com.scttech.android.kotlin.gametimer.domain.device.TvStatus
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTest {
@@ -332,5 +334,68 @@ class HomeViewModelTest {
         vm.stop() // there is no session
         runCurrent()
         assertEquals(before + 1, world.background.syncs)
+    }
+
+    @Test
+    fun `a lost pairing is paired again without being asked`() = runTest(dispatcher) {
+        val world = TestWorld()
+        world.devices.tv.failure = DeviceFailure.NotPaired
+        val vm = world.newViewModel()
+        val state = observe(vm)
+        vm.checkTv()
+        runCurrent()
+        assertEquals(TvStatus.Ready, state().tv)
+        assertEquals(1, world.tvSetup.prompts)
+    }
+
+    @Test
+    fun `an unanswered prompt is not put up again by itself`() = runTest(dispatcher) {
+        val world = TestWorld()
+        world.devices.tv.failure = DeviceFailure.NotPaired
+        world.tvSetup.refusal = DeviceFailure.Unreachable
+        val vm = world.newViewModel()
+        val state = observe(vm)
+        vm.checkTv()
+        runCurrent()
+        vm.checkTv()
+        runCurrent()
+        assertEquals(1, world.tvSetup.prompts)
+        assertEquals(TvStatus.Problem(DeviceFailure.NotPaired), state().tv)
+        world.tvSetup.refusal = null
+        vm.pairTv()
+        runCurrent()
+        assertEquals(TvStatus.Ready, state().tv)
+    }
+
+    @Test
+    fun `a TV that does not answer is not prompted`() = runTest(dispatcher) {
+        val world = TestWorld()
+        world.devices.tv.unreachable = true
+        val vm = world.newViewModel()
+        val state = observe(vm)
+        vm.checkTv()
+        runCurrent()
+        assertEquals(TvStatus.Problem(DeviceFailure.Unreachable), state().tv)
+        assertEquals(0, world.tvSetup.prompts)
+    }
+
+    @Test
+    fun `a pairing that fails can be tried again`() = runTest(dispatcher) {
+        val world = TestWorld()
+        world.tvSetup.refusal = DeviceFailure.Unreachable
+        val vm = world.newViewModel()
+        val state = observe(vm)
+        vm.pairTv()
+        runCurrent()
+        val problem = state().tv as TvStatus.Problem
+        assertEquals(DeviceFailure.Unreachable, problem.reason)
+        assertTrue(problem.canPair)
+    }
+
+    @Test
+    fun `only problems pairing can solve offer it`() {
+        assertTrue(TvStatus.Problem(DeviceFailure.NotPaired).canPair)
+        assertFalse(TvStatus.Problem(DeviceFailure.Unreachable).canPair)
+        assertFalse(TvStatus.Problem(DeviceFailure.CertificateChanged, afterPairing = true).canPair)
     }
 }

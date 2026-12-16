@@ -190,6 +190,30 @@ class WebOsTvClientTest {
     }
 
     @Test
+    fun `verify uses a new connection, so a dropped pairing is noticed`() = runBlocking {
+        val tv = tv()
+        val store = paired(tv)
+        val client = client(tv.port, store)
+        client.setMuted(true)
+        client.verify()
+        assertEquals(2, tv.connections.get())
+        store.save("127.0.0.1", TvPairing("OLD-KEY", null))
+        assertEquals(DeviceFailure.NotPaired, failure { client.verify() }.reason)
+    }
+
+    @Test
+    fun `the start notice names the child`() = runBlocking {
+        val tv = tv()
+        val client = client(tv.port, paired(tv), TvSettings(host = "127.0.0.1", warningStyle = WarningStyle.Toast))
+        client.showSessionStarted("Sam")
+        client.showSessionStarted(null)
+        assertEquals(
+            listOf("Sam, your timer has started!", "Your timer has started!"),
+            tv.requests.map { it.second["message"] },
+        )
+    }
+
+    @Test
     fun `nothing listening is unreachable`() {
         val closed = ServerSocket(0).use { it.localPort }
         val client = client(closed, InMemoryTvPairingStore("127.0.0.1" to TvPairing("KEY-123", null)))

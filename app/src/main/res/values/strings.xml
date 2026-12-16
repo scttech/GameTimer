@@ -62,6 +62,7 @@
     <string name="error_unknown_child">That profile no longer exists.</string>
     <string name="error_invalid_input">That value is not allowed.</string>
 
+    <string name="issue_show_start">The start message could not be shown on the TV. Warnings may not show either.</string>
     <string name="issue_show_warning">The warning could not be shown on the TV.</string>
     <string name="issue_lock">The TV could not be locked. The kids can still watch.</string>
     <string name="issue_unlock">The TV could not be switched back.</string>
@@ -106,7 +107,7 @@
     <string name="failure_not_configured">Set the address and login in Settings first.</string>
     <string name="failure_auth">It refused the login. Check the TP-Link account email and password.</string>
     <string name="failure_rejected">It refused the command.</string>
-    <string name="failure_not_paired">The TV has not approved this app. Pair it in Settings.</string>
+    <string name="failure_not_paired">The TV has not approved this app. Pair with the TV again.</string>
     <string name="failure_certificate_changed">The TV\'s security certificate changed since it was paired (a reset or a different TV at this address). Forget the pairing in Settings and pair again.</string>
     <string name="tv_pairing_title">TV pairing</string>
     <string name="tv_pairing_hint">Turn the TV on, then press Pair. Approve the prompt that appears on the TV screen using the TV remote.</string>
@@ -120,6 +121,9 @@
     <string name="tv_pair_leave">Leave</string>
     <string name="tv_pair_waiting">Look at the TV and approve the prompt with the remote.</string>
     <string name="tv_pair_failed">Pairing failed. %s</string>
+    <string name="tv_checking">Checking the TV…</string>
+    <string name="tv_not_ready">The TV is not ready, so warnings and the lockout will not work. %1$s</string>
+    <string name="tv_check_again">Check again</string>
     <string name="logo_description">GameTimer logo: a child playing a game next to a stopwatch</string>
     <string name="channel_session">Game time</string>
     <string name="channel_issues">Problems controlling the TV or plug</string>

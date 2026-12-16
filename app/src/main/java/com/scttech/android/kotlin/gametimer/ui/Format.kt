@@ -74,6 +74,7 @@ fun DeviceFailure.messageRes(): Int = when (this) {
 /** What could not be done, in words the parent understands. */
 @StringRes
 fun DeviceAction.issueRes(): Int = when (this) {
+    DeviceAction.ShowStart -> R.string.issue_show_start
     DeviceAction.ShowWarning -> R.string.issue_show_warning
     DeviceAction.Lock -> R.string.issue_lock
     DeviceAction.Unlock -> R.string.issue_unlock

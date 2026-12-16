@@ -264,6 +264,15 @@ Each milestone should leave the project building, with tests passing.
   - A pause is not tied to the earning window: it simply delays earning, so a pause that ends before 06:00 changes nothing until the window opens.
 - **Known gaps:** issue notifications stay until dismissed if the service has already stopped; dialogs are still not restored after rotation.
 
+### TV readiness check (user request: a lost pairing went unnoticed, so no warnings showed)
+
+- **When:** each time the home screen comes to the front, and again when Start is tapped. `TvClient.verify()` opens a new connection and reads the foreground app, changing nothing.
+- **Lost pairing:** the app pairs again by itself with the remembered TV address (the TV may ask for OK). After a failed or ignored prompt it does not ask again by itself until the TV has worked once; a Pair button remains. A changed certificate is never accepted automatically.
+- **Before a session:** the start buttons wait for the check. A failed check is explained in the dialog but does not block starting. The home banner stays quiet about a TV that merely does not answer (normal when it is off).
+- **New address:** the TV's discovery identifier (the UUID in its SSDP `USN`) is saved when it is picked in Find my TV, or learned after a successful check. When a check fails, the app searches for that identifier and, if the TV has another address, saves it and moves the pairing. The pinned certificate must still match. Typing an address forgets the identifier. Needs the TV to answer SSDP; that the identifier stays the same across TV restarts is unverified.
+- **Start message:** starting a session shows "Sam, your timer has started!" in the warning style chosen in Settings. If it cannot be shown, the session still starts and the parent sees an issue.
+- **Limits:** it proves connection and pairing, not that a warning is drawn on screen, and does not check again during a session. Why the pairing was lost is not known. Not yet tried on the real TV.
+
 ## 9. Open questions and unknowns
 
 1. ~~**Kasa plug model and firmware.**~~ **Resolved:** Kasa **EP10**, hardware 1.0, firmware 1.1.2, at **192.168.4.61** (editable in Settings). It uses KLAP. **Still to do by the user:** enter the TP-Link account email and password in Settings, then press "Test plug connection" (section 8, M4 status).

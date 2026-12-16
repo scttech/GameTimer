@@ -13,7 +13,7 @@ import java.time.Instant
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-enum class DeviceAction { ShowWarning, Lock, Unlock, PlugOn, PlugOff }
+enum class DeviceAction { ShowStart, ShowWarning, Lock, Unlock, PlugOn, PlugOff }
 
 /** Something the parent must know about: a TV or plug call that failed. */
 data class DeviceIssue(
@@ -55,9 +55,10 @@ class Enforcer(
         }
     }
 
-    /** A session started: make sure the PS4 has power. */
-    suspend fun onSessionStarted() {
+    /** A session started: make sure the PS4 has power, and say so on the TV. */
+    suspend fun onSessionStarted(childName: String? = null) {
         attempt(Device.Plug, DeviceAction.PlugOn) { plug.turnOn() }
+        attempt(Device.Tv, DeviceAction.ShowStart) { tv.showSessionStarted(childName) }
     }
 
     /** Switches the TV to the lockout input and mutes it. */

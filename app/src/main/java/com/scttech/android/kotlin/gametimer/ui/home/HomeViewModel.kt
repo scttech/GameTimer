@@ -11,6 +11,8 @@ import com.scttech.android.kotlin.gametimer.domain.bank.BankPool
 import com.scttech.android.kotlin.gametimer.domain.device.DeviceIssue
 import com.scttech.android.kotlin.gametimer.domain.device.Enforcer
 import com.scttech.android.kotlin.gametimer.domain.device.HdmiInput
+import com.scttech.android.kotlin.gametimer.domain.device.TvHealth
+import com.scttech.android.kotlin.gametimer.domain.device.TvStatus
 import com.scttech.android.kotlin.gametimer.domain.session.ChildSummary
 import com.scttech.android.kotlin.gametimer.domain.session.GameTimeController
 import com.scttech.android.kotlin.gametimer.domain.session.GameTimeException
@@ -57,6 +59,7 @@ data class HomeUiState(
     val session: SessionUi? = null,
     val issues: List<DeviceIssue> = emptyList(),
     val message: UiMessage? = null,
+    val tv: TvStatus = TvStatus.Unchecked,
     /** What the phone still blocks for the background service. Everything allowed until checked. */
     val readiness: Readiness = Readiness(notificationsAllowed = true, batteryUnrestricted = true),
 )
@@ -66,6 +69,7 @@ class HomeViewModel @Inject constructor(
     private val controller: GameTimeController,
     private val enforcer: Enforcer,
     private val background: BackgroundLauncher,
+    private val tvHealth: TvHealth,
     private val readinessChecker: ReadinessChecker,
 ) : ViewModel() {
     private val manager = controller.manager
@@ -103,7 +107,7 @@ class HomeViewModel @Inject constructor(
         Snapshot(children, session)
     }
 
-    val uiState: StateFlow<HomeUiState> = combine(
+    private val screen = combine(
         snapshots,
         enforcer.issues,
         message,
@@ -117,11 +121,24 @@ class HomeViewModel @Inject constructor(
             message = msg,
             readiness = ready,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
+    }
+
+    val uiState: StateFlow<HomeUiState> = combine(screen, tvHealth.status) { state, tv -> state.copy(tv = tv) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
     /** The parent may have changed a permission in system settings; call when the screen comes back. */
     fun refreshReadiness() {
         readiness.value = readinessChecker.check()
+    }
+
+    /** Confirms the TV can be controlled (pairing again if needed), before a session depends on it. */
+    fun checkTv() {
+        viewModelScope.launch { tvHealth.check() }
+    }
+
+    /** Shows the approval prompt on the TV and waits for it. */
+    fun pairTv() {
+        viewModelScope.launch { tvHealth.pair() }
     }
 
     init {
